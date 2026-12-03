@@ -14,6 +14,10 @@ if True:
             if stats is not None:
                 break
 
+        if stats is None:
+            print(f'  failed to fetch comp {comp_id}, skipping')
+            continue
+
         with open(f'data/stats_{comp_id:02}.json', 'w') as f:
             json.dump(stats, f)
         sleep(2)

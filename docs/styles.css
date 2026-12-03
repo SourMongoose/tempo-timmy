@@ -33,10 +33,7 @@ a:hover { color: var(--accent); }
 /* ---------- Hero ---------- */
 .hero {
   padding: 44px 0 28px;
-  background:
-    radial-gradient(900px 300px at 20% -40px, rgba(201, 162, 39, 0.18), transparent 60%),
-    radial-gradient(700px 260px at 90% -50px, rgba(62, 207, 142, 0.12), transparent 60%),
-    var(--bg-2);
+  background: var(--bg-2);
   border-bottom: 1px solid var(--border);
 }
 
@@ -114,27 +111,50 @@ a:hover { color: var(--accent); }
 /* ---------- Champion bar ---------- */
 .champion-bar {
   display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
+  flex-direction: column;
+  gap: 8px;
   margin: 10px 0 20px;
+}
+.cost-section {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cost-label {
+  flex: none;
+  width: 52px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.cost-section:nth-child(1) .cost-label { color: #a9b4c2; }
+.cost-section:nth-child(2) .cost-label { color: #4cd97b; }
+.cost-section:nth-child(3) .cost-label { color: #4aa8ff; }
+.cost-champs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 .champ {
   cursor: pointer;
-  border: 1px solid var(--border);
-  background: var(--panel);
-  color: var(--muted);
-  font-size: 0.8rem;
-  padding: 4px 10px;
-  border-radius: 999px;
-  transition: all 0.12s ease;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 2px solid var(--border);
+  background: var(--bg-2);
+  border-radius: 7px;
+  transition: border-color 0.12s ease, transform 0.12s ease;
   user-select: none;
   display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  line-height: 0;
 }
-.champ:hover { color: var(--text); border-color: var(--gold); }
-.champ.active { background: var(--gold); border-color: var(--gold); color: #23241a; font-weight: 700; }
+.champ:hover { border-color: var(--gold); transform: translateY(-1px); }
+.champ.active { border: 3px solid var(--gold); }
 .champ.off { opacity: 0.45; }
+.champ .unit-ico { width: 100%; height: 100%; border-radius: 4px; }
+.champ .unit-ico-fallback { font-size: 1rem; }
 
 /* ---------- Table ---------- */
 .table-wrap {
@@ -203,7 +223,6 @@ td.rank.top { color: var(--gold-soft); }
   font-size: 0.68rem;
   font-weight: 700;
 }
-.champ .unit-ico { width: 18px; height: 18px; border-radius: 3px; }
 
 td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .win-cell { min-width: 160px; }
@@ -219,7 +238,7 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
   display: block;
   height: 100%;
   border-radius: 5px;
-  background: linear-gradient(90deg, #d97b3f, var(--win));
+  background: var(--win);
 }
 .win-pct { font-weight: 700; }
 .games { color: var(--muted); }

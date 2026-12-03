@@ -9,3 +9,6 @@ venv/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local research artifacts (downloaded site bundles)
+_bundle.js

@@ -13,10 +13,8 @@ docs/*                 Static page (index.html + styles.css + app.js) that rende
 ```
 
 1. **`api.py` / `get_stats.py`** — hit the MetaTFT `comp_details` endpoint and dump one JSON file per comp into `data/`.
-2. **`generate_site.py`** — for each board level (4/5/6/7), merges every `early_options` entry with ≥50 games across all 48 comps, normalizes unit names (`DA_18_Ezreal` / `DA_Ezreal19` → `Ezreal`), resolves each champion's Set 19 square icon from
-   MetaTFT's CDN (keyed by unit API name, cached in `data/champion_icons.json`),
-   and writes `docs/data.js` as `window.TFT_DATA = {…}`.
-3. **`docs/`** — a framework-free page. Level tabs, a champion quick-filter bar, a search box, sortable columns (win rate / avg place / games), and clickable unit chips with champion icons.
+2. **`generate_site.py`** — for each board level (4/5/6/7), merges every `early_options` entry with ≥50 games across all 48 comps, normalizes unit names (`DA_18_Ezreal` / `DA_Ezreal19` → `Ezreal`), resolves each champion's Set 19 square icon and cost from MetaTFT's CDN/lookups (cached in `data/champion_icons.json` and `data/champion_costs.json`), and writes `docs/data.js` as `window.TFT_DATA = {…}`.
+3. **`docs/`** — a framework-free page. Level tabs, a cost-grouped champion filter bar (1/2/3-cost icon sections), a search box, sortable columns (win rate / avg place / games), and clickable unit chips with champion icons.
 
 ## Running locally
 

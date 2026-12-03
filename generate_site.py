@@ -2,11 +2,11 @@
 self-contained data.js for the static GitHub Pages site (docs/).
 
 Usage:
-    python generate_site.py            # use cached champion icons if present
-    python generate_site.py --refresh-icons   # rebuild icon map from CommunityDragon
+    python generate_site.py            # use cached icons/costs if present
+    python generate_site.py --refresh-icons   # rebuild icon/cost maps from MetaTFT
 
 Reads data/stats_*.json, aggregates the `early_options` combos per level across
-all comps, normalizes unit names, resolves champion icon URLs, and writes
+all comps, normalizes unit names, resolves champion icons + costs, and writes
 docs/data.js as window.TFT_DATA.
 """
 import json
@@ -30,15 +30,17 @@ CODENAMES = {
 SET_MARKER = re.compile(r'^(18_|19_)|(18|19)$')
 """Matches set-number markers that decorate TFT unit API names (prefix or suffix)."""
 
-# --- Champion icon resolution (MetaTFT CDN, keyed by unit API name) ---------
+# --- Champion info resolution (MetaTFT lookups + CDN) -----------------------
 #
-# MetaTFT serves each unit's square icon from their own CDN using the unit's
-# API name (lowercased), e.g. DA_Elise19 -> champions/da_elise19.png. This is
-# the same source MetaTFT's site uses, and gives correct Set 19 artwork
-# (CommunityDragon's public index does not carry Set 19 assets yet).
+# MetaTFT publishes its Set 19 unit data (apiName, characterName, cost, ...) at
+# data.metatft.com/lookups/TFTSet19_latest_en_us.json, and serves each unit's
+# square icon from their CDN keyed by the API name (lowercased), e.g.
+# DA_Elise19 -> champions/da_elise19.png — the same sources their site uses.
 
+LOOKUPS_URL = 'https://data.metatft.com/lookups/TFTSet19_latest_en_us.json'
 METATFT_CDN = 'https://cdn.metatft.com/file/metatft/champions/'
 ICONS_CACHE = 'data/champion_icons.json'
+COSTS_CACHE = 'data/champion_costs.json'
 
 
 def _token_rank(tok):
@@ -58,6 +60,8 @@ def raw_tokens():
     for path in glob.glob('data/stats_*.json'):
         with open(path, 'r', encoding='utf-8') as f:
             data = json.load(f)
+        if not isinstance(data, dict):
+            continue
         early = (data.get('results') or {}).get('early_options') or {}
         for entries in early.values():
             for comp in entries:
@@ -104,6 +108,58 @@ def build_icon_map(refresh=False):
     return icons
 
 
+def _core_name(s):
+    """Reduce an API/character name to its core, e.g. 'DA_Demonvision19_InfernalIdol'
+    and 'TFT19_Demonvision_InfernalIdol' both -> 'demonvision_infernalidol'."""
+    s = s.replace('DA_', '').replace('TFT', '').replace('19_', '_')
+    s = SET_MARKER.sub('', s)
+    return re.sub(r'[^a-zA-Z0-9]', '', s).lower()
+
+
+def build_cost_map(refresh=False):
+    """Return {champion_name: cost} from MetaTFT's Set 19 unit lookups."""
+    if not refresh and os.path.exists(COSTS_CACHE):
+        with open(COSTS_CACHE, 'r', encoding='utf-8') as f:
+            return json.load(f)
+
+    import requests
+    r = requests.get(LOOKUPS_URL, timeout=60)
+    r.raise_for_status()
+    lookups = r.json()
+
+    # cost by apiName / characterName / core name
+    by_api = {u['apiName']: u.get('cost') for u in lookups['units']}
+    by_char = {u['characterName']: u.get('cost') for u in lookups['units']}
+    by_core = {_core_name(u['apiName']): u.get('cost') for u in lookups['units']}
+
+    def cost_for(token):
+        if token in by_api:
+            return by_api[token]
+        if token in by_char:
+            return by_char[token]
+        return by_core.get(_core_name(token))
+
+    # Map display name -> cost, preferring the highest-rank (Set 19) token.
+    costs = {}
+    for token in sorted(raw_tokens()):
+        name = convert(token)
+        cost = cost_for(token)
+        if cost is None:
+            continue
+        if name not in costs or _token_rank(token) > _token_rank(costs[name][0]):
+            costs[name] = (token, cost)
+
+    missing = sorted(set(convert(t) for t in raw_tokens()) - set(costs.keys()))
+    costs = {name: cost for name, (tok, cost) in costs.items()}
+
+    os.makedirs(os.path.dirname(COSTS_CACHE), exist_ok=True)
+    with open(COSTS_CACHE, 'w', encoding='utf-8') as f:
+        json.dump(costs, f, ensure_ascii=False, indent=1)
+
+    print(f'  costs resolved: {len(costs)}  (no cost: {missing})')
+    return costs
+
+
 def convert(name):
     """Turn an API unit string like 'DA_18_Ezreal' / 'DA_Ezreal19' into a
     human-readable champion name."""
@@ -120,6 +176,7 @@ def convert(name):
 def main():
     refresh_icons = '--refresh-icons' in sys.argv
     icons = build_icon_map(refresh=refresh_icons)
+    costs = build_cost_map(refresh=refresh_icons)
 
     aggregated = {}
     updated = 0
@@ -132,6 +189,10 @@ def main():
     for path in files:
         with open(path, 'r', encoding='utf-8') as f:
             data = json.load(f)
+
+        if not isinstance(data, dict):
+            print(f'  skipping empty stats file: {path}')
+            continue
 
         if data.get('updated'):
             updated = max(updated, int(data['updated']))
@@ -146,10 +207,13 @@ def main():
                 win = comp.get('win', 0)
                 avg = comp.get('avg', 0)
                 raw = comp.get('unit_list', '')
-                tokens = sorted(raw.split('&'))
-                key = '&'.join(tokens)
+                # Group by display names rather than raw API tokens: the same
+                # board can appear with different set-variant spellings across
+                # comps (e.g. DA_18_Gnar vs DA_Gnar19) and must merge.
+                units = sorted(convert(u) for u in raw.split('&'))
+                key = '&'.join(units)
                 if key not in bucket:
-                    bucket[key] = [tokens, 0, 0.0, 0.0]
+                    bucket[key] = [units, 0, 0.0, 0.0]
                 bucket[key][1] += count
                 bucket[key][2] += count * win
                 bucket[key][3] += count * avg
@@ -158,8 +222,7 @@ def main():
     levels = []
     for level in sorted(aggregated.keys()):
         combos = []
-        for _, (tokens, count, winsum, avgsum) in aggregated[level].items():
-            units = [convert(u) for u in tokens]
+        for _, (units, count, winsum, avgsum) in aggregated[level].items():
             seen_units.update(units)
             combos.append({
                 'units': units,
@@ -175,11 +238,10 @@ def main():
         })
 
     payload = {
-        'set': 'TFTSet19',
+        'set': 'Set 19',
         'updated': updated,
-        'total_champions': len(seen_units),
-        'champions': sorted(seen_units),
         'icons': {c: icons[c] for c in seen_units if c in icons},
+        'costs': {c: costs[c] for c in seen_units if c in costs},
         'levels': levels,
     }
 
@@ -195,7 +257,7 @@ def main():
     )
     print(f'Wrote {out}')
     print(f'  levels: {[l["level"] for l in levels]}')
-    print(f'  champions: {len(seen_units)} (icons: {sum(1 for c in seen_units if c in icons)})')
+    print(f'  champions: {len(seen_units)} (icons: {sum(1 for c in seen_units if c in icons)}, costs: {sum(1 for c in seen_units if c in costs)})')
     print(f'  combos: {sum(len(l["combos"]) for l in levels)}')
     print(f'  games: {total_games}')
     print(f'  updated: {payload["updated"]}')

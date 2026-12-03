@@ -75,16 +75,12 @@
   function renderMeta() {
     var wrap = document.getElementById("meta-stats");
     var totalGames = 0;
-    var totalCombos = 0;
     LEVELS.forEach(function (lv) {
       lv.combos.forEach(function (c) { totalGames += c.count; });
-      totalCombos += lv.combos.length;
     });
     var stats = [
       { value: DATA.set, label: "Set" },
       { value: fmtCount(totalGames), label: "Games analyzed" },
-      { value: DATA.total_champions, label: "Champions" },
-      { value: fmtCount(totalCombos), label: "Opener combos" },
     ];
     stats.forEach(function (s) {
       var div = el("div", "stat");
@@ -105,10 +101,8 @@
       btn.setAttribute("role", "tab");
       btn.addEventListener("click", function () {
         currentLevel = lv.level;
-        filterSet = {};
-        searchEl.value = "";
         renderPills();
-        renderChampionBar();
+        renderCostFilter();
         renderTable();
       });
       levelsEl.appendChild(btn);
@@ -124,30 +118,52 @@
     return [];
   }
 
-  function topChampions(combos, n) {
-    var freq = {};
-    combos.forEach(function (c) {
-      c.units.forEach(function (u) { freq[u] = (freq[u] || 0) + c.count; });
-    });
-    return Object.keys(freq)
-      .sort(function (a, b) { return freq[b] - freq[a] || a.localeCompare(b); })
-      .slice(0, n);
-  }
+  // Unit filter bar grouped by champion cost (1/2/3), icon-only chips.
+  var FILTER_COSTS = [1, 2, 3];
 
-  function renderChampionBar() {
+  function renderCostFilter() {
     champBar.innerHTML = "";
-    topChampions(levelCombos(), 12).forEach(function (name) {
-      var btn = el("button", "champ");
-      btn.appendChild(iconFragment(name));
-      btn.appendChild(document.createTextNode(name));
-      if (filterSet[name]) btn.classList.add("active");
-      btn.addEventListener("click", function () {
-        if (filterSet[name]) delete filterSet[name];
-        else filterSet[name] = true;
-        renderChampionBar();
-        renderTable();
+    var byCost = {};
+    levelCombos().forEach(function (c) {
+      c.units.forEach(function (name) {
+        var cost = DATA.costs && DATA.costs[name];
+        if (FILTER_COSTS.indexOf(cost) !== -1) byCost[name] = cost;
       });
-      champBar.appendChild(btn);
+    });
+
+    // Keep active filters visible even if the selected champion is not part of
+    // the current level, so they can still be toggled off.
+    var costsToShow = FILTER_COSTS.slice();
+    Object.keys(filterSet).forEach(function (name) {
+      var cost = DATA.costs && DATA.costs[name];
+      if (cost == null) return;
+      byCost[name] = cost;
+      if (costsToShow.indexOf(cost) === -1) costsToShow.push(cost);
+    });
+    costsToShow.sort(function (a, b) { return a - b; });
+
+    var names = Object.keys(byCost).sort(function (a, b) { return a.localeCompare(b); });
+
+    costsToShow.forEach(function (cost) {
+      var section = el("div", "cost-section");
+      section.appendChild(el("span", "cost-label", cost + "-cost"));
+      var row = el("div", "cost-champs");
+      names.forEach(function (name) {
+        if (byCost[name] !== cost) return;
+        var btn = el("button", "champ" + (filterSet[name] ? " active" : ""));
+        btn.title = name;
+        btn.setAttribute("aria-label", name);
+        btn.appendChild(iconFragment(name));
+        btn.addEventListener("click", function () {
+          if (filterSet[name]) delete filterSet[name];
+          else filterSet[name] = true;
+          renderCostFilter();
+          renderTable();
+        });
+        row.appendChild(btn);
+      });
+      section.appendChild(row);
+      champBar.appendChild(section);
     });
   }
 
@@ -214,7 +230,7 @@
         chip.addEventListener("click", function () {
           filterSet = {};
           filterSet[name] = true;
-          renderChampionBar();
+          renderCostFilter();
           renderTable();
         });
         wrap.appendChild(chip);
@@ -226,7 +242,12 @@
       var barWrap = el("div", "win-bar-wrap");
       var bar = el("div", "win-bar");
       var fill = el("i", null);
-      fill.style.width = Math.round(c.win * 100) + "%";
+      var pct = Math.max(0, Math.min(1, c.win));
+      fill.style.width = Math.round(pct * 100) + "%";
+      // Red at 0% through orange/yellow to green at 100%. The gamma curve keeps
+      // typical sub-40% win rates clearly red instead of yellow.
+      var tone = Math.pow(pct, 1.8);
+      fill.style.background = "hsl(" + Math.round(tone * 140) + ", 66%, 45%)";
       bar.appendChild(fill);
       barWrap.appendChild(bar);
       barWrap.appendChild(el("span", "win-pct", (c.win * 100).toFixed(1) + "%"));
@@ -249,7 +270,7 @@
 
   renderMeta();
   renderPills();
-  renderChampionBar();
+  renderCostFilter();
   renderHeader();
   renderTable();
 })();
