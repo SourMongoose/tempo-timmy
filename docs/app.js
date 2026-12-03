@@ -18,9 +18,15 @@
   var searchEl = document.getElementById("search");
 
   var LEVELS = DATA.levels; // [{level, combos:[...]}] ascending
-  // Data arrives sorted by win rate, so the index is the opener's true rank.
+  var MIN_GAMES = DATA.minGames || 50;
+  // Data arrives sorted by win rate. Only boards with enough aggregated games
+  // are ranked and shown in the opener views; smaller samples still contribute
+  // to the Unit and Trait aggregate stats.
   LEVELS.forEach(function (lv) {
-    lv.combos.forEach(function (c, i) { c.rank = i + 1; });
+    var rank = 0;
+    lv.combos.forEach(function (c) {
+      if (c.count >= MIN_GAMES) c.rank = ++rank;
+    });
   });
   var currentLevel = LEVELS[0].level;
   var filterSet = {}; // champion name -> true (active filter)
@@ -143,13 +149,17 @@
     return [];
   }
 
+  function qualifiedCombos(combos) {
+    return combos.filter(function (c) { return c.count >= MIN_GAMES; });
+  }
+
   // Unit filter bar grouped by champion cost (1/2/3), icon-only chips.
   var FILTER_COSTS = [1, 2, 3];
 
   function renderCostFilter() {
     champBar.innerHTML = "";
     var byCost = {};
-    levelCombos().forEach(function (c) {
+    qualifiedCombos(levelCombos()).forEach(function (c) {
       c.units.forEach(function (name) {
         var cost = DATA.costs && DATA.costs[name];
         if (FILTER_COSTS.indexOf(cost) !== -1) byCost[name] = cost;
@@ -258,7 +268,7 @@
   }
 
   function renderTable() {
-    var sorted = sortCombos(levelCombos().filter(matchesFilter));
+    var sorted = sortCombos(qualifiedCombos(levelCombos()).filter(matchesFilter));
     tbodyEl.innerHTML = "";
     emptyEl.hidden = sorted.length > 0;
 
@@ -420,10 +430,11 @@
   }
 
   function topBoards(combos) {
-    var popular = combos.slice().sort(function (a, b) {
+    var eligible = qualifiedCombos(combos);
+    var popular = eligible.slice().sort(function (a, b) {
       return b.count - a.count || b.win - a.win;
     }).slice(0, 5);
-    var best = combos.slice().sort(function (a, b) {
+    var best = eligible.slice().sort(function (a, b) {
       return b.win - a.win || b.count - a.count;
     }).slice(0, 5);
     return { popular: popular, best: best };
@@ -454,14 +465,13 @@
     var td = el("td");
     td.colSpan = colspan;
     var panel = el("div", "detail-panel");
+    var top = topBoards(combos);
 
-    if (!combos.length) {
-      td.appendChild(el("p", "detail-empty", "No level 4 boards in the data."));
+    if (!top.popular.length) {
+      td.appendChild(el("p", "detail-empty", "No level 4 boards with " + MIN_GAMES + "+ games."));
       row.appendChild(td);
       return row;
     }
-
-    var top = topBoards(combos);
     [
       { title: "Most popular", items: top.popular },
       { title: "Top win rate", items: top.best },

@@ -24,6 +24,7 @@ CODENAMES = {
     'Seraphine_Indie': 'Seraphine',
     'SeraphineSuperstar': 'Seraphine',
     '3StarPyke_InfernalIdol': 'Rock Idol',
+    'Nidalee18_AP': 'Nidalee',
     'TrainingDummy': 'Training Dummy',
 }
 
@@ -43,6 +44,10 @@ TRAIT_CDN = 'https://cdn.metatft.com/file/metatft/traits/'
 ICONS_CACHE = 'data/champion_icons.json'
 COSTS_CACHE = 'data/champion_costs.json'
 TRAITS_CACHE = 'data/champion_traits.json'
+
+# Boards below this many aggregated games are hidden from the opener views and
+# board lists, but still contribute to the Unit and Trait aggregate stats.
+MIN_GAMES = 50
 
 # The Set 19 lookups ship Beach Pop as a validation placeholder with a single
 # minUnits=0 effect. Riot lists its real breakpoints as 3 / 5 / 7.
@@ -72,7 +77,7 @@ def _token_rank(tok):
 
 
 def raw_tokens():
-    """All unit API tokens seen across the stats (count >= 50)."""
+    """All unit API tokens seen across the stats."""
     toks = set()
     for path in glob.glob('data/stats_*.json'):
         with open(path, 'r', encoding='utf-8') as f:
@@ -82,8 +87,7 @@ def raw_tokens():
         early = (data.get('results') or {}).get('early_options') or {}
         for entries in early.values():
             for comp in entries:
-                if comp.get('count', 0) >= 50:
-                    toks.update(comp['unit_list'].split('&'))
+                toks.update(comp['unit_list'].split('&'))
     return toks
 
 
@@ -275,8 +279,6 @@ def main():
             bucket = aggregated.setdefault(int(level), {})  # key -> [units, count, winsum, avgsum]
             for comp in entries:
                 count = comp.get('count', 0)
-                if count < 50:
-                    continue
                 win = comp.get('win', 0)
                 avg = comp.get('avg', 0)
                 raw = comp.get('unit_list', '')
@@ -314,6 +316,7 @@ def main():
     payload = {
         'set': 'Set 19',
         'updated': updated,
+        'minGames': MIN_GAMES,
         'icons': {c: icons[c] for c in sorted(seen_units) if c in icons},
         'costs': {c: costs[c] for c in sorted(seen_units) if c in costs},
         'unit_traits': {

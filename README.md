@@ -13,7 +13,7 @@ docs/*                 Static page (index.html + styles.css + app.js) that rende
 ```
 
 1. **`api.py` / `get_stats.py`** — hit the MetaTFT `comp_details` endpoint and dump one JSON file per comp into `data/`.
-2. **`generate_site.py`** — for each board level (4/5/6/7), merges every `early_options` entry with ≥50 games across all 48 comps, normalizes unit names (`DA_18_Ezreal` / `DA_Ezreal19` → `Ezreal`), resolves each champion's Set 19 square icon and cost from MetaTFT's CDN/lookups (cached in `data/champion_icons.json` and `data/champion_costs.json`), maps units to their traits (cached in `data/champion_traits.json`), and writes `docs/data.js` as `window.TFT_DATA = {…}`.
+2. **`generate_site.py`** — for each board level (4/5/6/7), merges every `early_options` entry across all 48 comps, normalizes unit names (`DA_18_Ezreal` / `DA_Ezreal19` → `Ezreal`), resolves each champion's Set 19 square icon and cost from MetaTFT's CDN/lookups (cached in `data/champion_icons.json` and `data/champion_costs.json`), maps units to their traits (cached in `data/champion_traits.json`), and writes `docs/data.js` as `window.TFT_DATA = {…}`. Boards below the 50-game threshold stay in the data for the Unit/Trait aggregates but are hidden from the opener table and board lists.
 3. **`docs/`** — a framework-free page with three tabs. **Openers** shows level tabs, a cost-grouped champion filter bar (1/2/3-cost icon sections), a search box, and sortable columns. **Units** lists every 1/2/3-cost unit on level 4 boards, with 1/2/3-cost toggle filters (none selected shows all), search, and sortable stats. **Traits** lists every trait that can be active on a level 4 board, with search and sortable stats. Clicking a row in either expands the 5 most popular and 5 highest win-rate boards.
 
 ## Running locally
@@ -53,7 +53,9 @@ regenerates `docs/data.js` and deploys the `docs/` directory automatically.
 - `win` is the weighted win rate (i.e. share of games that ended in a winning
   result) of players who ran that exact opener board, aggregated across the meta comps.
 - `avg` is the average final placement (lower is better).
-- Combos with fewer than 50 total plays are dropped to reduce noise.
+- Boards with fewer than 50 total plays are hidden from the Openers table and board
+  lists to reduce noise, but still contribute to the Unit and Trait aggregate stats.
+  The threshold is applied to a board's aggregated games across all comps.
 - `updated` (shown on the page footer) is the newest `updated` timestamp across the stats files.
 - Trait rows aggregate only boards where the trait is active at its first breakpoint.
   The Set 19 lookups ship Beach Pop as a `minUnits: 0` placeholder, so its
