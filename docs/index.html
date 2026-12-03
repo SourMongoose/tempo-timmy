@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TFT Openers — Best Early Game Combos</title>
+<meta name="description" content="Visualize the best early-game opener units in Teamfight Tactics, aggregated from MetaTFT statistics." />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <p class="kicker">Teamfight Tactics</p>
+      <h1>Best Openers</h1>
+      <p class="sub">
+        Highest win-rate early boards, aggregated across the meta comp tier list.
+        Click a champion to focus combos containing it.
+      </p>
+      <div id="meta-stats" class="meta-stats"></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <div id="level-pills" class="pills" role="tablist" aria-label="Board level"></div>
+      <input id="search" type="search" placeholder="Filter by champion… (e.g. Ezreal)" autocomplete="off" />
+    </section>
+
+    <section id="champion-bar" class="champion-bar" aria-label="Champion filters"></section>
+
+    <section id="table-wrap" class="table-wrap">
+      <table class="openers">
+        <thead>
+          <tr id="thead"></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <p id="empty" class="empty" hidden>No openers match your filters.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>
+        Data aggregated from <a href="https://www.metatft.com" target="_blank" rel="noopener">MetaTFT</a>.
+        <span id="footer-updated"></span>
+      </p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
