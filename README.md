@@ -1,8 +1,8 @@
-# TFT Openers
+# Tempo Timmy
 
 A simple static [GitHub Pages](https://pages.github.com/) site that visualizes the best **early-game "opener" units and combos**, plus level 4 **unit stats** and **traits**, in Teamfight Tactics, built from [MetaTFT](https://www.metatft.com) statistics.
 
-![TFT Openers preview](docs/preview.png)
+![Tempo Timmy preview](docs/preview.png)
 
 ## How it works
 

@@ -1,4 +1,4 @@
-/* TFT Openers — static visualization of best early-game combos. */
+/* Tempo Timmy — static visualization of best early-game TFT combos. */
 (function () {
   "use strict";
 
