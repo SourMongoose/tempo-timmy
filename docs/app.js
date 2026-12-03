@@ -18,6 +18,10 @@
   var searchEl = document.getElementById("search");
 
   var LEVELS = DATA.levels; // [{level, combos:[...]}] ascending
+  // Data arrives sorted by win rate, so the index is the opener's true rank.
+  LEVELS.forEach(function (lv) {
+    lv.combos.forEach(function (c, i) { c.rank = i + 1; });
+  });
   var currentLevel = LEVELS[0].level;
   var filterSet = {}; // champion name -> true (active filter)
   var sortKey = "win"; // 'win' | 'avg' | 'count' | 'rank'
@@ -187,11 +191,18 @@
   function renderHeader() {
     theadEl.innerHTML = "";
     COLUMNS.forEach(function (col) {
-      var th = el("th", null, col.label);
+      var sortable = col.key !== "none";
+      var th = el("th", sortable ? null : "no-sort", col.label);
       th.setAttribute("data-key", col.key);
+      if (!sortable) {
+        theadEl.appendChild(th);
+        return;
+      }
       if (sortKey === col.key) th.appendChild(el("span", "caret", sortAsc ? "▲" : "▼"));
       th.addEventListener("click", function () {
-        sortAsc = sortKey === col.key ? !sortAsc : col.key === "avg";
+        sortAsc = sortKey === col.key
+          ? !sortAsc
+          : (col.key === "avg" || col.key === "rank");
         sortKey = col.key;
         renderHeader();
         renderTable();
@@ -207,6 +218,7 @@
     if (sortKey === "win") cmp = function (a, b) { return (a.win - b.win) * mult; };
     else if (sortKey === "avg") cmp = function (a, b) { return (a.avg - b.avg) * mult; };
     else if (sortKey === "count") cmp = function (a, b) { return (a.count - b.count) * mult; };
+    else if (sortKey === "rank") cmp = function (a, b) { return (a.rank - b.rank) * mult; };
     else cmp = function () { return 0; };
     return sorted.sort(cmp);
   }
@@ -219,7 +231,7 @@
     sorted.forEach(function (c, idx) {
       var row = el("tr");
 
-      row.appendChild(el("td", "rank" + (idx < 3 ? " top" : ""), String(idx + 1)));
+      row.appendChild(el("td", "rank" + (c.rank <= 3 ? " top" : ""), String(c.rank)));
 
       var unitTd = el("td");
       var wrap = el("div", "unit-chips");

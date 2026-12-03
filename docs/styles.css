@@ -182,6 +182,8 @@ table.openers thead th {
   white-space: nowrap;
 }
 table.openers thead th .caret { margin-left: 6px; }
+table.openers thead th.no-sort { cursor: default; }
+table.openers thead th.no-sort:hover { color: var(--muted); }
 table.openers thead th:hover { color: var(--text); }
 table.openers tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
 td.rank { color: var(--muted); font-weight: 700; width: 48px; }
