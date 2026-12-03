@@ -154,7 +154,7 @@
       var row = el("div", "cost-champs");
       names.forEach(function (name) {
         if (byCost[name] !== cost) return;
-        var btn = el("button", "champ" + (filterSet[name] ? " active" : ""));
+        var btn = el("button", "champ" + (filterSet[name] ? " active" : "") + " cost-" + cost);
         btn.title = name;
         btn.setAttribute("aria-label", name);
         btn.appendChild(iconFragment(name));
@@ -186,6 +186,19 @@
     var q = searchEl.value.trim().toLowerCase();
     if (q) return c.units.some(function (n) { return n.toLowerCase().indexOf(q) !== -1; });
     return true;
+  }
+
+  function costRank(name) {
+    var cost = DATA.costs && DATA.costs[name];
+    return cost == null || cost === 0 ? Infinity : cost;
+  }
+
+  // Order each board by cost (1→5), with 0-cost/special units on the right.
+  function unitsByCost(units) {
+    return units.slice().sort(function (a, b) {
+      var diff = costRank(a) - costRank(b);
+      return diff || a.localeCompare(b);
+    });
   }
 
   function renderHeader() {
@@ -235,8 +248,9 @@
 
       var unitTd = el("td");
       var wrap = el("div", "unit-chips");
-      c.units.forEach(function (name) {
-        var chip = el("span", "unit-chip" + (filterSet[name] ? " focus" : ""));
+      unitsByCost(c.units).forEach(function (name) {
+        var cost = DATA.costs && DATA.costs[name];
+        var chip = el("span", "unit-chip" + (filterSet[name] ? " focus" : "") + (cost != null ? " cost-" + cost : ""));
         chip.appendChild(iconFragment(name));
         chip.appendChild(document.createTextNode(name));
         chip.addEventListener("click", function () {

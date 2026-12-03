@@ -108,6 +108,14 @@ a:hover { color: var(--accent); }
 }
 #search:focus { outline: none; border-color: var(--gold); }
 
+/* ---------- Unit cost colors (MetaTFT-style borders) ---------- */
+.cost-0 { --cost-color: #8d99a6; }
+.cost-1 { --cost-color: #9aa7b8; }
+.cost-2 { --cost-color: #2ecc71; }
+.cost-3 { --cost-color: #3b82f6; }
+.cost-4 { --cost-color: #b45cf0; }
+.cost-5 { --cost-color: #f5c542; }
+
 /* ---------- Champion bar ---------- */
 .champion-bar {
   display: grid;
@@ -143,15 +151,15 @@ a:hover { color: var(--accent); }
   width: 48px;
   height: 48px;
   padding: 0;
-  border: 2px solid var(--border);
+  border: 2px solid var(--cost-color, var(--border));
   background: var(--bg-2);
   border-radius: 7px;
-  transition: border-color 0.12s ease, transform 0.12s ease;
+  transition: border-width 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease, transform 0.12s ease;
   user-select: none;
   display: inline-flex;
   line-height: 0;
 }
-.champ:hover { border-color: var(--gold); transform: translateY(-1px); }
+.champ:hover { filter: brightness(1.12); transform: translateY(-1px); }
 .champ.active { border: 3px solid var(--gold); }
 .champ.off { opacity: 0.45; }
 .champ .unit-ico { width: 100%; height: 100%; border-radius: 4px; }
@@ -190,19 +198,34 @@ table.openers tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
 td.rank { color: var(--muted); font-weight: 700; width: 48px; }
 td.rank.top { color: var(--gold-soft); }
 
-.unit-chips { display: flex; flex-wrap: wrap; gap: 6px; max-width: 520px; }
+.unit-chips { display: flex; flex-wrap: wrap; gap: 4px; max-width: 560px; align-items: flex-start; }
 .unit-chip {
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
-  border: 1px solid var(--border);
-  background: var(--bg-2);
-  padding: 3px 9px;
-  border-radius: 7px;
-  font-size: 0.85rem;
-  white-space: nowrap;
+  gap: 4px;
+  width: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.68rem;
+  line-height: 1.1;
+  text-align: center;
+  white-space: normal;
+  cursor: pointer;
+  user-select: none;
 }
-.unit-chip.focus { border-color: var(--gold); color: var(--gold-soft); }
+.unit-chip.focus { color: var(--gold-soft); }
+.unit-chip .unit-ico {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--cost-color, var(--border));
+  border-radius: 6px;
+  transition: box-shadow 0.12s ease, transform 0.12s ease;
+}
+.unit-chip:hover .unit-ico { transform: translateY(-1px); }
+.unit-chip.focus .unit-ico { border-color: var(--gold); }
+.unit-chip .unit-ico-fallback { font-size: 1rem; }
 
 /* Champion square icons */
 .unit-ico {
