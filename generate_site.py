@@ -23,7 +23,7 @@ CODENAMES = {
     'SeraphineIndie': 'Seraphine',
     'Seraphine_Indie': 'Seraphine',
     'SeraphineSuperstar': 'Seraphine',
-    '3StarPyke_InfernalIdol': 'Pyke',
+    '3StarPyke_InfernalIdol': 'Rock Idol',
     'TrainingDummy': 'Training Dummy',
 }
 
