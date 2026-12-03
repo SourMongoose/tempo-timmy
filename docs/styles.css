@@ -110,19 +110,20 @@ a:hover { color: var(--accent); }
 
 /* ---------- Champion bar ---------- */
 .champion-bar {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
   margin: 10px 0 20px;
+  align-items: start;
 }
 .cost-section {
   display: flex;
-  align-items: center;
-  gap: 10px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
 }
 .cost-label {
   flex: none;
-  width: 52px;
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -135,7 +136,7 @@ a:hover { color: var(--accent); }
 .cost-champs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 .champ {
   cursor: pointer;
@@ -251,7 +252,12 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .footer { margin-top: 40px; padding: 22px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; }
 .footer span { display: block; margin-top: 4px; }
 
-@media (max-width: 600px) {
+@media (max-width: 700px) {
   .unit-chips { max-width: none; }
   table.openers th.lg, table.openers td.games { display: none; }
+  .champion-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 460px) {
+  .champion-bar { grid-template-columns: 1fr; }
 }
