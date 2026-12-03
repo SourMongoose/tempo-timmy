@@ -13,8 +13,8 @@ docs/*                 Static page (index.html + styles.css + app.js) that rende
 ```
 
 1. **`api.py` / `get_stats.py`** — hit the MetaTFT `comp_details` endpoint and dump one JSON file per comp into `data/`.
-2. **`generate_site.py`** — for each board level (4/5/6/7), merges every `early_options` entry with ≥50 games across all 48 comps, normalizes unit names (`DA_18_Ezreal` / `DA_Ezreal19` → `Ezreal`), resolves each champion's square icon from
-   [CommunityDragon](https://raw.communitydragon.org) (cached in `data/champion_icons.json`),
+2. **`generate_site.py`** — for each board level (4/5/6/7), merges every `early_options` entry with ≥50 games across all 48 comps, normalizes unit names (`DA_18_Ezreal` / `DA_Ezreal19` → `Ezreal`), resolves each champion's Set 19 square icon from
+   MetaTFT's CDN (keyed by unit API name, cached in `data/champion_icons.json`),
    and writes `docs/data.js` as `window.TFT_DATA = {…}`.
 3. **`docs/`** — a framework-free page. Level tabs, a champion quick-filter bar, a search box, sortable columns (win rate / avg place / games), and clickable unit chips with champion icons.
 
@@ -57,6 +57,7 @@ regenerates `docs/data.js` and deploys the `docs/` directory automatically.
 - `avg` is the average final placement (lower is better).
 - Combos with fewer than 50 total plays are dropped to reduce noise.
 - `updated` (shown on the page footer) is the newest `updated` timestamp across the stats files.
-- Champion icons are served from the CommunityDragon CDN; champions without
-  artwork (e.g. special units) get an initial-letter placeholder. To refresh the
-  icon map after a new set/skin releases, run `python generate_site.py --refresh-icons`.
+- Champion icons are served from MetaTFT's CDN (`cdn.metatft.com/file/metatft/champions/`),
+  keyed by the unit's API name — the same source MetaTFT's own site uses, so the
+  art matches the exact Set 19 units. To refresh the icon map (e.g. after a new
+  patch), run `python generate_site.py --refresh-icons`.

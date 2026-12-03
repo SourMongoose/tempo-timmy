@@ -30,25 +30,40 @@ CODENAMES = {
 SET_MARKER = re.compile(r'^(18_|19_)|(18|19)$')
 """Matches set-number markers that decorate TFT unit API names (prefix or suffix)."""
 
-# --- Champion icon resolution (CommunityDragon TFT squares) -----------------
+# --- Champion icon resolution (MetaTFT CDN, keyed by unit API name) ---------
+#
+# MetaTFT serves each unit's square icon from their own CDN using the unit's
+# API name (lowercased), e.g. DA_Elise19 -> champions/da_elise19.png. This is
+# the same source MetaTFT's site uses, and gives correct Set 19 artwork
+# (CommunityDragon's public index does not carry Set 19 assets yet).
 
-CDRAGON_URL = 'https://raw.communitydragon.org/latest/cdragon/tft/en_us.json'
-CDRAGON_CDN = 'https://raw.communitydragon.org/latest/game/'
-DD_DRAGON_TILES = 'https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/'
+METATFT_CDN = 'https://cdn.metatft.com/file/metatft/champions/'
 ICONS_CACHE = 'data/champion_icons.json'
 
-# Champion variants whose display name does not match the art-name lookup.
-ICON_ALIASES = {
-    'Akali (K/DA)': 'Akali',
-}
+
+def _token_rank(tok):
+    """Rank a raw unit token so we prefer its Set 19 variant for display."""
+    if tok.endswith('19'):
+        return 3
+    if '19' in tok:
+        return 2
+    if '18' in tok:
+        return 1
+    return 0
 
 
-def _norm(s):
-    return re.sub(r'[^a-zA-Z0-9]', '', s or '').lower()
-
-
-def _tex_to_png(path):
-    return path.replace('.tex', '.png')
+def raw_tokens():
+    """All unit API tokens seen across the stats (count >= 50)."""
+    toks = set()
+    for path in glob.glob('data/stats_*.json'):
+        with open(path, 'r', encoding='utf-8') as f:
+            data = json.load(f)
+        early = (data.get('results') or {}).get('early_options') or {}
+        for entries in early.values():
+            for comp in entries:
+                if comp.get('count', 0) >= 50:
+                    toks.update(comp['unit_list'].split('&'))
+    return toks
 
 
 def build_icon_map(refresh=False):
@@ -58,64 +73,34 @@ def build_icon_map(refresh=False):
             return json.load(f)
 
     import requests
-    print('Fetching CommunityDragon data to build icon map…')
-    r = requests.get(CDRAGON_URL, timeout=120)
-    r.raise_for_status()
-    data = r.json()
 
-    # name(normalized) -> (set_number, tex_path), preferring the newest set.
-    best = {}
-    for s in data.get('setData', []):
-        num = s.get('number') or 0
-        for ch in s.get('champions', []):
-            name = ch.get('name')
-            icon = ch.get('tileIcon') or ch.get('squareIcon')
-            if not name or not icon:
-                continue
-            key = _norm(name)
-            if key not in best or num >= best[key][0]:
-                best[key] = (num, icon)
+    def url_for(token):
+        return METATFT_CDN + token.lower() + '.png'
 
-    def resolve(champ):
-        key = _norm(ICON_ALIASES.get(champ, champ))
-        hit = best.get(key)
-        if hit:
-            return CDRAGON_CDN + _tex_to_png(hit[1])
-        # Fallback: LoL Data Dragon champion tile (for LoL champions missing
-        # from CDragon, e.g. Karthus). Only kept if the URL actually serves.
-        dd = DD_DRAGON_TILES + champ + '_0.jpg'
+    # Validate the CDN URL for every token; keep the ones that serve.
+    valid = set()
+    for token in sorted(raw_tokens()):
         try:
-            if requests.get(dd, timeout=10).status_code == 200:
-                return dd
+            if requests.get(url_for(token), timeout=10).status_code == 200:
+                valid.add(token)
         except requests.RequestException:
             pass
-        return None
 
-    # Resolve icons for every champion referenced in the stats.
-    champions = set()
-    for path in glob.glob('data/stats_*.json'):
-        with open(path, 'r', encoding='utf-8') as f:
-            data_raw = json.load(f)
-        early = (data_raw.get('results') or {}).get('early_options') or {}
-        for entries in early.values():
-            for comp in entries:
-                if comp.get('count', 0) >= 50:
-                    champions.update(convert(u) for u in comp['unit_list'].split('&'))
-
+    # Map display name -> best (highest-rank) valid token URL.
     icons = {}
-    missing = []
-    for champ in sorted(champions):
-        url = resolve(champ)
-        if url:
-            icons[champ] = url
-        else:
-            missing.append(champ)
+    for token in sorted(valid):
+        name = convert(token)
+        if name not in icons or _token_rank(token) > _token_rank(icons[name][0]):
+            icons[name] = (token, url_for(token))
+
+    missing = sorted(set(convert(t) for t in raw_tokens()) - set(icons.keys()))
+    icons = {name: url for name, (tok, url) in icons.items()}
 
     os.makedirs(os.path.dirname(ICONS_CACHE), exist_ok=True)
     with open(ICONS_CACHE, 'w', encoding='utf-8') as f:
         json.dump(icons, f, ensure_ascii=False, indent=1)
 
-    print(f'  icons resolved: {len(icons)}/{len(champions)}  (no icon: {missing})')
+    print(f'  icons resolved: {len(icons)}  (no icon: {missing})')
     return icons
 
 
