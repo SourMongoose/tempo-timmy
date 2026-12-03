@@ -43,6 +43,33 @@
     return n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
   }
 
+  /* ---------------- unit icon rendering ---------------- */
+
+  function initialFallback(name) {
+    return el("span", "unit-ico-fallback", name.charAt(0).toUpperCase());
+  }
+
+  // Returns a <span class="unit-ico"> containing the champion's square icon,
+  // or an initial-letter placeholder when no icon is available / fails to load.
+  function iconFragment(name) {
+    var ico = el("span", "unit-ico");
+    var url = DATA.icons && DATA.icons[name];
+    if (url) {
+      var img = document.createElement("img");
+      img.src = url;
+      img.alt = name;
+      img.loading = "lazy";
+      img.addEventListener("error", function () {
+        ico.innerHTML = "";
+        ico.appendChild(initialFallback(name));
+      });
+      ico.appendChild(img);
+    } else {
+      ico.appendChild(initialFallback(name));
+    }
+    return ico;
+  }
+
   /* ---------------- header ---------------- */
 
   function renderMeta() {
@@ -110,7 +137,9 @@
   function renderChampionBar() {
     champBar.innerHTML = "";
     topChampions(levelCombos(), 12).forEach(function (name) {
-      var btn = el("button", "champ", name);
+      var btn = el("button", "champ");
+      btn.appendChild(iconFragment(name));
+      btn.appendChild(document.createTextNode(name));
       if (filterSet[name]) btn.classList.add("active");
       btn.addEventListener("click", function () {
         if (filterSet[name]) delete filterSet[name];
@@ -179,7 +208,9 @@
       var unitTd = el("td");
       var wrap = el("div", "unit-chips");
       c.units.forEach(function (name) {
-        var chip = el("span", "unit-chip" + (filterSet[name] ? " focus" : ""), name);
+        var chip = el("span", "unit-chip" + (filterSet[name] ? " focus" : ""));
+        chip.appendChild(iconFragment(name));
+        chip.appendChild(document.createTextNode(name));
         chip.addEventListener("click", function () {
           filterSet = {};
           filterSet[name] = true;

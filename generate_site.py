@@ -2,15 +2,18 @@
 self-contained data.js for the static GitHub Pages site (docs/).
 
 Usage:
-    python generate_site.py
+    python generate_site.py            # use cached champion icons if present
+    python generate_site.py --refresh-icons   # rebuild icon map from CommunityDragon
 
 Reads data/stats_*.json, aggregates the `early_options` combos per level across
-all comps, normalizes unit names, and writes docs/data.js as window.TFT_DATA.
+all comps, normalizes unit names, resolves champion icon URLs, and writes
+docs/data.js as window.TFT_DATA.
 """
 import json
 import glob
 import os
 import re
+import sys
 
 CODENAMES = {
     'GnarSmall': 'Gnar',
@@ -27,6 +30,94 @@ CODENAMES = {
 SET_MARKER = re.compile(r'^(18_|19_)|(18|19)$')
 """Matches set-number markers that decorate TFT unit API names (prefix or suffix)."""
 
+# --- Champion icon resolution (CommunityDragon TFT squares) -----------------
+
+CDRAGON_URL = 'https://raw.communitydragon.org/latest/cdragon/tft/en_us.json'
+CDRAGON_CDN = 'https://raw.communitydragon.org/latest/game/'
+DD_DRAGON_TILES = 'https://ddragon.leagueoflegends.com/cdn/img/champion/tiles/'
+ICONS_CACHE = 'data/champion_icons.json'
+
+# Champion variants whose display name does not match the art-name lookup.
+ICON_ALIASES = {
+    'Akali (K/DA)': 'Akali',
+}
+
+
+def _norm(s):
+    return re.sub(r'[^a-zA-Z0-9]', '', s or '').lower()
+
+
+def _tex_to_png(path):
+    return path.replace('.tex', '.png')
+
+
+def build_icon_map(refresh=False):
+    """Return {champion_name: icon_url}. Uses a cached JSON when available."""
+    if not refresh and os.path.exists(ICONS_CACHE):
+        with open(ICONS_CACHE, 'r', encoding='utf-8') as f:
+            return json.load(f)
+
+    import requests
+    print('Fetching CommunityDragon data to build icon map…')
+    r = requests.get(CDRAGON_URL, timeout=120)
+    r.raise_for_status()
+    data = r.json()
+
+    # name(normalized) -> (set_number, tex_path), preferring the newest set.
+    best = {}
+    for s in data.get('setData', []):
+        num = s.get('number') or 0
+        for ch in s.get('champions', []):
+            name = ch.get('name')
+            icon = ch.get('tileIcon') or ch.get('squareIcon')
+            if not name or not icon:
+                continue
+            key = _norm(name)
+            if key not in best or num >= best[key][0]:
+                best[key] = (num, icon)
+
+    def resolve(champ):
+        key = _norm(ICON_ALIASES.get(champ, champ))
+        hit = best.get(key)
+        if hit:
+            return CDRAGON_CDN + _tex_to_png(hit[1])
+        # Fallback: LoL Data Dragon champion tile (for LoL champions missing
+        # from CDragon, e.g. Karthus). Only kept if the URL actually serves.
+        dd = DD_DRAGON_TILES + champ + '_0.jpg'
+        try:
+            if requests.get(dd, timeout=10).status_code == 200:
+                return dd
+        except requests.RequestException:
+            pass
+        return None
+
+    # Resolve icons for every champion referenced in the stats.
+    champions = set()
+    for path in glob.glob('data/stats_*.json'):
+        with open(path, 'r', encoding='utf-8') as f:
+            data_raw = json.load(f)
+        early = (data_raw.get('results') or {}).get('early_options') or {}
+        for entries in early.values():
+            for comp in entries:
+                if comp.get('count', 0) >= 50:
+                    champions.update(convert(u) for u in comp['unit_list'].split('&'))
+
+    icons = {}
+    missing = []
+    for champ in sorted(champions):
+        url = resolve(champ)
+        if url:
+            icons[champ] = url
+        else:
+            missing.append(champ)
+
+    os.makedirs(os.path.dirname(ICONS_CACHE), exist_ok=True)
+    with open(ICONS_CACHE, 'w', encoding='utf-8') as f:
+        json.dump(icons, f, ensure_ascii=False, indent=1)
+
+    print(f'  icons resolved: {len(icons)}/{len(champions)}  (no icon: {missing})')
+    return icons
+
 
 def convert(name):
     """Turn an API unit string like 'DA_18_Ezreal' / 'DA_Ezreal19' into a
@@ -42,6 +133,9 @@ def convert(name):
 
 
 def main():
+    refresh_icons = '--refresh-icons' in sys.argv
+    icons = build_icon_map(refresh=refresh_icons)
+
     aggregated = {}
     updated = 0
     seen_units = set()
@@ -100,6 +194,7 @@ def main():
         'updated': updated,
         'total_champions': len(seen_units),
         'champions': sorted(seen_units),
+        'icons': {c: icons[c] for c in seen_units if c in icons},
         'levels': levels,
     }
 
@@ -115,7 +210,7 @@ def main():
     )
     print(f'Wrote {out}')
     print(f'  levels: {[l["level"] for l in levels]}')
-    print(f'  champions: {len(seen_units)}')
+    print(f'  champions: {len(seen_units)} (icons: {sum(1 for c in seen_units if c in icons)})')
     print(f'  combos: {sum(len(l["combos"]) for l in levels)}')
     print(f'  games: {total_games}')
     print(f'  updated: {payload["updated"]}')
