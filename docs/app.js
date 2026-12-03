@@ -521,10 +521,30 @@
   var unitSortKey = "win";
   var unitSortAsc = false;
   var expandedUnit = null;
+  var unitCosts = { 1: false, 2: false, 3: false };
   var unitSearchEl = document.getElementById("unit-search");
+  var unitCostFiltersEl = document.getElementById("unit-cost-filters");
   var unitsThead = document.getElementById("units-thead");
   var unitsTbody = document.getElementById("units-tbody");
   var unitsEmpty = document.getElementById("units-empty");
+
+  function renderUnitCostFilters() {
+    unitCostFiltersEl.innerHTML = "";
+    [1, 2, 3].forEach(function (cost) {
+      var btn = el("button", "cost-pill cost-" + cost + (unitCosts[cost] ? " active" : ""), cost + "-cost");
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", unitCosts[cost] ? "true" : "false");
+      btn.title = unitCosts[cost]
+        ? "Remove the " + cost + "-cost filter"
+        : "Show only " + cost + "-cost units";
+      btn.addEventListener("click", function () {
+        unitCosts[cost] = !unitCosts[cost];
+        renderUnitCostFilters();
+        renderUnits();
+      });
+      unitCostFiltersEl.appendChild(btn);
+    });
+  }
 
   function renderUnitHeader() {
     unitsThead.innerHTML = "";
@@ -547,7 +567,9 @@
 
   function renderUnits() {
     var q = unitSearchEl.value.trim().toLowerCase();
+    var anyCost = unitCosts[1] || unitCosts[2] || unitCosts[3];
     var rows = unitRows.filter(function (r) {
+      if (anyCost && !unitCosts[r.cost]) return false;
       return !q || r.name.toLowerCase().indexOf(q) !== -1;
     }).sort(function (a, b) {
       return compareRows(a, b, unitSortKey, unitSortAsc);
@@ -749,6 +771,7 @@
   renderHeader();
   renderTable();
   renderTabs();
+  renderUnitCostFilters();
   renderUnitHeader();
   renderUnits();
   renderTraitHeader();

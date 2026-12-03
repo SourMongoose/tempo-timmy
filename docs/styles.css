@@ -124,6 +124,36 @@ a:hover { color: var(--accent); }
   border-color: transparent;
   box-shadow: 0 4px 14px rgba(201, 162, 39, 0.25);
 }
+.cost-filters { display: flex; gap: 8px; }
+.cost-pill {
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 8px 14px;
+  border-radius: 999px;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.cost-pill::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--cost-color);
+  opacity: 0.45;
+}
+.cost-pill:hover { border-color: var(--cost-color); color: var(--text); }
+.cost-pill:hover::before, .cost-pill.active::before { opacity: 1; }
+.cost-pill.active {
+  border-color: var(--cost-color);
+  color: var(--text);
+  background: color-mix(in srgb, var(--cost-color) 18%, var(--panel));
+}
 .search {
   flex: 1 1 220px;
   min-width: 180px;
