@@ -284,9 +284,14 @@
         var chip = el("span", "unit-chip" + (filterSet[name] ? " focus" : "") + (cost != null ? " cost-" + cost : ""));
         chip.appendChild(iconFragment(name));
         chip.appendChild(document.createTextNode(name));
+        chip.title = filterSet[name] ? "Clear " + name + " filter" : "Filter by " + name;
         chip.addEventListener("click", function () {
-          filterSet = {};
-          filterSet[name] = true;
+          if (filterSet[name]) {
+            delete filterSet[name];
+          } else {
+            filterSet = {};
+            filterSet[name] = true;
+          }
           renderCostFilter();
           renderTable();
         });
