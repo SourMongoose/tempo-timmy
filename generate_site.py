@@ -39,8 +39,25 @@ SET_MARKER = re.compile(r'^(18_|19_)|(18|19)$')
 
 LOOKUPS_URL = 'https://data.metatft.com/lookups/TFTSet19_latest_en_us.json'
 METATFT_CDN = 'https://cdn.metatft.com/file/metatft/champions/'
+TRAIT_CDN = 'https://cdn.metatft.com/file/metatft/traits/'
 ICONS_CACHE = 'data/champion_icons.json'
 COSTS_CACHE = 'data/champion_costs.json'
+TRAITS_CACHE = 'data/champion_traits.json'
+
+# The Set 19 lookups ship Beach Pop as a validation placeholder with a single
+# minUnits=0 effect. Riot lists its real breakpoints as 3 / 5 / 7.
+TRAIT_BREAKPOINT_OVERRIDES = {'Beach Pop': [3, 5, 7]}
+
+
+def _finalize_traits(traits):
+    for name, breaks in TRAIT_BREAKPOINT_OVERRIDES.items():
+        if name in traits:
+            traits[name]['minUnits'] = list(breaks)
+    return traits
+
+
+def _traits_have_icons(traits):
+    return bool(traits) and all(t.get('icon') for t in traits.values())
 
 
 def _token_rank(tok):
@@ -160,6 +177,61 @@ def build_cost_map(refresh=False):
     return costs
 
 
+def build_trait_map(refresh=False):
+    """Return (unit_traits, traits) from MetaTFT's Set 19 lookups.
+
+    unit_traits: {champion_name: [trait_name, ...]}
+    traits:      {trait_name: {'minUnits': [...], 'type': str, 'icon': url}}
+    """
+    if not refresh and os.path.exists(TRAITS_CACHE):
+        with open(TRAITS_CACHE, 'r', encoding='utf-8') as f:
+            cached = json.load(f)
+        if _traits_have_icons(cached['traits']):
+            return cached['unit_traits'], _finalize_traits(cached['traits'])
+
+    import requests
+    r = requests.get(LOOKUPS_URL, timeout=60)
+    r.raise_for_status()
+    lookups = r.json()
+
+    unit_traits = {}
+    for u in lookups.get('units', []):
+        name = convert(u['apiName'])
+        found = set(u.get('traits') or [])
+        if found:
+            unit_traits.setdefault(name, set()).update(found)
+
+    traits = {}
+    for t in lookups.get('traits', []):
+        name = t.get('name')
+        if not name:
+            continue
+        breakpoints = sorted({
+            e.get('minUnits')
+            for e in (t.get('effects') or [])
+            if e.get('minUnits') is not None
+        })
+        if not breakpoints:
+            continue
+        icon = t.get('icon')
+        traits[name] = {
+            'minUnits': breakpoints,
+            'type': t.get('type') or 'trait',
+            'icon': TRAIT_CDN + icon.lower() + '.png' if icon else None,
+        }
+
+    traits = _finalize_traits(traits)
+    unit_traits = {name: sorted(found) for name, found in unit_traits.items()}
+
+    os.makedirs(os.path.dirname(TRAITS_CACHE), exist_ok=True)
+    with open(TRAITS_CACHE, 'w', encoding='utf-8') as f:
+        json.dump({'unit_traits': unit_traits, 'traits': traits},
+                  f, ensure_ascii=False, indent=1, sort_keys=True)
+
+    print(f'  traits resolved: {len(traits)}  (units mapped: {len(unit_traits)})')
+    return unit_traits, traits
+
+
 def convert(name):
     """Turn an API unit string like 'DA_18_Ezreal' / 'DA_Ezreal19' into a
     human-readable champion name."""
@@ -177,6 +249,7 @@ def main():
     refresh_icons = '--refresh-icons' in sys.argv
     icons = build_icon_map(refresh=refresh_icons)
     costs = build_cost_map(refresh=refresh_icons)
+    unit_traits, traits = build_trait_map(refresh=refresh_icons)
 
     aggregated = {}
     updated = 0
@@ -237,11 +310,18 @@ def main():
             'combos': combos,
         })
 
+    used_traits = {t for name in seen_units for t in unit_traits.get(name, [])}
     payload = {
         'set': 'Set 19',
         'updated': updated,
-        'icons': {c: icons[c] for c in seen_units if c in icons},
-        'costs': {c: costs[c] for c in seen_units if c in costs},
+        'icons': {c: icons[c] for c in sorted(seen_units) if c in icons},
+        'costs': {c: costs[c] for c in sorted(seen_units) if c in costs},
+        'unit_traits': {
+            c: unit_traits[c] for c in sorted(seen_units) if c in unit_traits
+        },
+        'traits': {
+            t: traits[t] for t in sorted(used_traits) if t in traits
+        },
         'levels': levels,
     }
 
@@ -258,6 +338,7 @@ def main():
     print(f'Wrote {out}')
     print(f'  levels: {[l["level"] for l in levels]}')
     print(f'  champions: {len(seen_units)} (icons: {sum(1 for c in seen_units if c in icons)}, costs: {sum(1 for c in seen_units if c in costs)})')
+    print(f'  traits: {len(used_traits)}')
     print(f'  combos: {sum(len(l["combos"]) for l in levels)}')
     print(f'  games: {total_games}')
     print(f'  updated: {payload["updated"]}')

@@ -4,15 +4,15 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TFT Openers — Best Early Game Combos</title>
-<meta name="description" content="Visualize the best early-game opener units in Teamfight Tactics, aggregated from MetaTFT statistics." />
+<meta name="description" content="Visualize the best early-game opener units, level 4 unit stats, and traits in Teamfight Tactics, aggregated from MetaTFT statistics." />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <header class="hero">
     <div class="container">
       <p class="kicker">Teamfight Tactics</p>
-      <h1>Best Openers</h1>
-      <p class="sub">
+      <h1 id="hero-title">Best Openers</h1>
+      <p class="sub" id="hero-sub">
         Highest win-rate early boards, aggregated across the meta comp tier list.
         Click a champion to focus combos containing it.
       </p>
@@ -21,22 +21,60 @@
   </header>
 
   <main class="container">
-    <section class="controls">
-      <div id="level-pills" class="pills" role="tablist" aria-label="Board level"></div>
-      <input id="search" type="search" placeholder="Filter by champion… (e.g. Ezreal)" autocomplete="off" />
-    </section>
+    <nav id="tabs" class="tabs" role="tablist" aria-label="Views"></nav>
 
-    <section id="champion-bar" class="champion-bar" aria-label="Champion filters"></section>
+    <div id="openers-view">
+      <section class="controls">
+        <div id="level-pills" class="pills" role="tablist" aria-label="Board level"></div>
+        <input id="search" class="search" type="search" placeholder="Filter by champion… (e.g. Ezreal)" autocomplete="off" />
+      </section>
 
-    <section id="table-wrap" class="table-wrap">
-      <table class="openers">
-        <thead>
-          <tr id="thead"></tr>
-        </thead>
-        <tbody id="tbody"></tbody>
-      </table>
-      <p id="empty" class="empty" hidden>No openers match your filters.</p>
-    </section>
+      <section id="champion-bar" class="champion-bar" aria-label="Champion filters"></section>
+
+      <section id="table-wrap" class="table-wrap">
+        <table class="openers">
+          <thead>
+            <tr id="thead"></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+        <p id="empty" class="empty" hidden>No openers match your filters.</p>
+      </section>
+    </div>
+
+    <div id="units-view" hidden>
+      <section class="controls">
+        <input id="unit-search" class="search" type="search" placeholder="Filter by unit… (e.g. Annie)" autocomplete="off" />
+      </section>
+      <p class="table-hint">Level 4 boards only. Click a row for the 5 most popular and 5 highest win-rate boards.</p>
+
+      <section class="table-wrap">
+        <table class="openers" id="units-table">
+          <thead>
+            <tr id="units-thead"></tr>
+          </thead>
+          <tbody id="units-tbody"></tbody>
+        </table>
+        <p id="units-empty" class="empty" hidden>No units match your filters.</p>
+      </section>
+    </div>
+
+    <div id="traits-view" hidden>
+      <section class="controls">
+        <input id="trait-search" class="search" type="search" placeholder="Filter by trait… (e.g. Arcanist)" autocomplete="off" />
+      </section>
+      <p class="table-hint">Level 4 boards only. Click a row for the 5 most popular and 5 highest win-rate boards.</p>
+
+      <section class="table-wrap">
+        <table class="openers" id="traits-table">
+          <thead>
+            <tr id="traits-thead"></tr>
+          </thead>
+          <tbody id="traits-tbody"></tbody>
+        </table>
+        <p id="traits-empty" class="empty" hidden>No traits match your filters.</p>
+      </section>
+    </div>
   </main>
 
   <footer class="footer">

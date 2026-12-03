@@ -53,6 +53,27 @@
     return el("span", "unit-ico-fallback", name.charAt(0).toUpperCase());
   }
 
+  // Trait icons come from MetaTFT's trait CDN, keyed by the trait's icon asset.
+  function traitIconFragment(name) {
+    var ico = el("span", "unit-ico trait-ico");
+    var def = DATA.traits && DATA.traits[name];
+    var url = def && def.icon;
+    if (url) {
+      var img = document.createElement("img");
+      img.src = url;
+      img.alt = name;
+      img.loading = "lazy";
+      img.addEventListener("error", function () {
+        ico.innerHTML = "";
+        ico.appendChild(initialFallback(name));
+      });
+      ico.appendChild(img);
+    } else {
+      ico.appendChild(initialFallback(name));
+    }
+    return ico;
+  }
+
   // Returns a <span class="unit-ico"> containing the champion's square icon,
   // or an initial-letter placeholder when no icon is available / fails to load.
   function iconFragment(name) {
@@ -290,13 +311,446 @@
     });
   }
 
+  /* ---------------- tabs ---------------- */
+
+  var TABS = [
+    { key: "openers", label: "Openers", view: "openers-view" },
+    { key: "units", label: "Units", view: "units-view" },
+    { key: "traits", label: "Traits", view: "traits-view" },
+  ];
+  var currentTab = "openers";
+  var tabsEl = document.getElementById("tabs");
+
+  // The Units and Traits views always use the level 4 board data.
+  var L4_COMBOS = (function () {
+    for (var i = 0; i < LEVELS.length; i++) {
+      if (LEVELS[i].level === 4) return LEVELS[i].combos;
+    }
+    return [];
+  })();
+
+  function renderTabs() {
+    tabsEl.innerHTML = "";
+    TABS.forEach(function (tab) {
+      var btn = el("button", "tab" + (tab.key === currentTab ? " active" : ""), tab.label);
+      btn.setAttribute("role", "tab");
+      btn.setAttribute("aria-selected", tab.key === currentTab ? "true" : "false");
+      btn.addEventListener("click", function () { showTab(tab.key); });
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function showTab(key) {
+    currentTab = key;
+    TABS.forEach(function (tab) {
+      document.getElementById(tab.view).hidden = tab.key !== key;
+    });
+    updateHero(key);
+    renderTabs();
+    if (key === "units") renderUnits();
+    else if (key === "traits") renderTraits();
+  }
+
+  var HERO = {
+    openers: {
+      title: "Best Openers",
+      sub: "Highest win-rate early boards, aggregated across the meta comp tier list. Click a champion to focus combos containing it.",
+    },
+    units: {
+      title: "Unit Stats",
+      sub: "Every 1, 2, and 3 cost unit on level 4 boards, with games and win rates. Click a unit to see its top boards.",
+    },
+    traits: {
+      title: "Traits",
+      sub: "Traits you can activate on level 4 boards, with the boards that use them. Click a trait to see its top boards.",
+    },
+  };
+
+  function updateHero(key) {
+    var hero = HERO[key] || HERO.openers;
+    var titleEl = document.getElementById("hero-title");
+    var subEl = document.getElementById("hero-sub");
+    if (titleEl) titleEl.textContent = hero.title;
+    if (subEl) subEl.textContent = hero.sub;
+  }
+
+  function bindRowToggle(tr, expanded, toggle) {
+    tr.tabIndex = 0;
+    tr.setAttribute("aria-expanded", expanded ? "true" : "false");
+    tr.addEventListener("click", toggle);
+    tr.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  }
+
+  /* ---------------- shared sort / board helpers ---------------- */
+
+  function compareRows(a, b, key, asc) {
+    var mult = asc ? 1 : -1;
+    if (key === "name") return a.name.localeCompare(b.name) * mult;
+    if (key === "breaks") {
+      if (a.minUnits !== b.minUnits) return (a.minUnits - b.minUnits) * mult;
+      return a.name.localeCompare(b.name);
+    }
+    var av = a[key];
+    var bv = b[key];
+    if (av == null && bv == null) return a.name.localeCompare(b.name);
+    if (av == null) return 1; // rows without data always sort last
+    if (bv == null) return -1;
+    return (av - bv) * mult;
+  }
+
+  function winCell(win) {
+    var td = el("td", "num win-cell");
+    var barWrap = el("div", "win-bar-wrap");
+    var bar = el("div", "win-bar");
+    var fill = el("i", null);
+    var pct = Math.max(0, Math.min(1, win));
+    fill.style.width = Math.round(pct * 100) + "%";
+    var tone = Math.pow(pct, 1.8);
+    fill.style.background = "hsl(" + Math.round(tone * 140) + ", 66%, 45%)";
+    bar.appendChild(fill);
+    barWrap.appendChild(bar);
+    barWrap.appendChild(el("span", "win-pct", (win * 100).toFixed(1) + "%"));
+    td.appendChild(barWrap);
+    return td;
+  }
+
+  function topBoards(combos) {
+    var popular = combos.slice().sort(function (a, b) {
+      return b.count - a.count || b.win - a.win;
+    }).slice(0, 5);
+    var best = combos.slice().sort(function (a, b) {
+      return b.win - a.win || b.count - a.count;
+    }).slice(0, 5);
+    return { popular: popular, best: best };
+  }
+
+  function boardItem(c) {
+    var item = el("div", "board-item");
+    var units = el("div", "board-units");
+    unitsByCost(c.units).forEach(function (name) {
+      var ico = iconFragment(name);
+      var cost = DATA.costs && DATA.costs[name];
+      ico.classList.add("board-ico");
+      if (cost != null) ico.classList.add("cost-" + cost);
+      ico.title = name;
+      units.appendChild(ico);
+    });
+    item.appendChild(units);
+    var meta = el("div", "board-meta");
+    meta.appendChild(el("span", "board-rank", "#" + c.rank));
+    meta.appendChild(el("span", "board-win", (c.win * 100).toFixed(1) + "%"));
+    meta.appendChild(el("span", "board-games", fmtCount(c.count) + " games"));
+    item.appendChild(meta);
+    return item;
+  }
+
+  function detailRow(combos, colspan) {
+    var row = el("tr", "detail-row");
+    var td = el("td");
+    td.colSpan = colspan;
+    var panel = el("div", "detail-panel");
+
+    if (!combos.length) {
+      td.appendChild(el("p", "detail-empty", "No level 4 boards in the data."));
+      row.appendChild(td);
+      return row;
+    }
+
+    var top = topBoards(combos);
+    [
+      { title: "Most popular", items: top.popular },
+      { title: "Top win rate", items: top.best },
+    ].forEach(function (group) {
+      var col = el("div", "detail-col");
+      col.appendChild(el("h4", null, group.title));
+      var list = el("div", "board-list");
+      group.items.forEach(function (c) { list.appendChild(boardItem(c)); });
+      col.appendChild(list);
+      panel.appendChild(col);
+    });
+
+    td.appendChild(panel);
+    row.appendChild(td);
+    return row;
+  }
+
+  /* ---------------- units view ---------------- */
+
+  function buildUnitRows() {
+    var map = {};
+    Object.keys(DATA.costs || {}).forEach(function (name) {
+      var cost = DATA.costs[name];
+      if (cost !== 1 && cost !== 2 && cost !== 3) return;
+      map[name] = { name: name, cost: cost, count: 0, winSum: 0, avgSum: 0, combos: [] };
+    });
+
+    L4_COMBOS.forEach(function (c) {
+      var seen = {};
+      c.units.forEach(function (name) {
+        if (seen[name] || !map[name]) return;
+        seen[name] = true;
+        var row = map[name];
+        row.count += c.count;
+        row.winSum += c.win * c.count;
+        row.avgSum += c.avg * c.count;
+        row.combos.push(c);
+      });
+    });
+
+    return Object.keys(map).map(function (name) {
+      var row = map[name];
+      row.win = row.count ? row.winSum / row.count : null;
+      row.avg = row.count ? row.avgSum / row.count : null;
+      return row;
+    });
+  }
+
+  var unitRows = buildUnitRows();
+  var UNIT_COLUMNS = [
+    { key: "name", label: "Unit" },
+    { key: "cost", label: "Cost" },
+    { key: "count", label: "Games" },
+    { key: "win", label: "Win rate" },
+    { key: "avg", label: "Avg place" },
+  ];
+  var unitSortKey = "win";
+  var unitSortAsc = false;
+  var expandedUnit = null;
+  var unitSearchEl = document.getElementById("unit-search");
+  var unitsThead = document.getElementById("units-thead");
+  var unitsTbody = document.getElementById("units-tbody");
+  var unitsEmpty = document.getElementById("units-empty");
+
+  function renderUnitHeader() {
+    unitsThead.innerHTML = "";
+    UNIT_COLUMNS.forEach(function (col) {
+      var th = el("th", null, col.label);
+      if (unitSortKey === col.key) th.appendChild(el("span", "caret", unitSortAsc ? "▲" : "▼"));
+      th.addEventListener("click", function () {
+        if (unitSortKey === col.key) {
+          unitSortAsc = !unitSortAsc;
+        } else {
+          unitSortKey = col.key;
+          unitSortAsc = col.key === "name" || col.key === "cost";
+        }
+        renderUnitHeader();
+        renderUnits();
+      });
+      unitsThead.appendChild(th);
+    });
+  }
+
+  function renderUnits() {
+    var q = unitSearchEl.value.trim().toLowerCase();
+    var rows = unitRows.filter(function (r) {
+      return !q || r.name.toLowerCase().indexOf(q) !== -1;
+    }).sort(function (a, b) {
+      return compareRows(a, b, unitSortKey, unitSortAsc);
+    });
+
+    unitsTbody.innerHTML = "";
+    unitsEmpty.hidden = rows.length > 0;
+
+    rows.forEach(function (r) {
+      var tr = el("tr", "clickable" + (expandedUnit === r.name ? " expanded" : ""));
+      tr.title = "Show top level 4 boards with " + r.name;
+
+      var nameTd = el("td");
+      var nameWrap = el("span", "unit-name-cell");
+      nameWrap.appendChild(el("span", "row-caret", expandedUnit === r.name ? "▾" : "▸"));
+      var ico = iconFragment(r.name);
+      ico.classList.add("row-ico", "cost-" + r.cost);
+      nameWrap.appendChild(ico);
+      nameWrap.appendChild(el("span", "unit-name", r.name));
+      nameTd.appendChild(nameWrap);
+      tr.appendChild(nameTd);
+
+      var costTd = el("td");
+      costTd.appendChild(el("span", "cost-badge cost-" + r.cost, String(r.cost)));
+      tr.appendChild(costTd);
+      tr.appendChild(el("td", "num", fmtCount(r.count)));
+
+      if (r.win == null) {
+        tr.appendChild(el("td", "num", "—"));
+        tr.appendChild(el("td", "num", "—"));
+      } else {
+        tr.appendChild(winCell(r.win));
+        tr.appendChild(el("td", "num", r.avg.toFixed(2)));
+      }
+
+      bindRowToggle(tr, expandedUnit === r.name, function () {
+        expandedUnit = expandedUnit === r.name ? null : r.name;
+        renderUnits();
+      });
+      unitsTbody.appendChild(tr);
+
+      if (expandedUnit === r.name) {
+        unitsTbody.appendChild(detailRow(r.combos, UNIT_COLUMNS.length));
+      }
+    });
+  }
+
+  /* ---------------- traits view ---------------- */
+
+  function traitMinUnits(name) {
+    var def = DATA.traits && DATA.traits[name];
+    if (!def || !def.minUnits || !def.minUnits.length) return null;
+    var values = def.minUnits.filter(function (n) { return n != null && n > 0; });
+    if (!values.length) values = [0];
+    return Math.max(1, Math.min.apply(null, values));
+  }
+
+  function buildTraitRows() {
+    var map = {};
+    var available = {};
+
+    // A trait is possible on a level 4 board when enough 1-3 cost units share it.
+    Object.keys(DATA.costs || {}).forEach(function (name) {
+      var cost = DATA.costs[name];
+      if (cost !== 1 && cost !== 2 && cost !== 3) return;
+      (DATA.unit_traits[name] || []).forEach(function (t) {
+        available[t] = (available[t] || 0) + 1;
+      });
+    });
+
+    Object.keys(DATA.traits || {}).forEach(function (name) {
+      var min = traitMinUnits(name);
+      if (min == null || (available[name] || 0) < min) return;
+      map[name] = {
+        name: name,
+        minUnits: min,
+        breaks: DATA.traits[name].minUnits,
+        count: 0, winSum: 0, avgSum: 0, combos: [],
+      };
+    });
+
+    L4_COMBOS.forEach(function (c) {
+      var counts = {};
+      c.units.forEach(function (name) {
+        (DATA.unit_traits[name] || []).forEach(function (t) {
+          counts[t] = (counts[t] || 0) + 1;
+        });
+      });
+      Object.keys(counts).forEach(function (t) {
+        var row = map[t];
+        if (!row || counts[t] < row.minUnits) return;
+        row.count += c.count;
+        row.winSum += c.win * c.count;
+        row.avgSum += c.avg * c.count;
+        row.combos.push(c);
+      });
+    });
+
+    return Object.keys(map).map(function (name) {
+      var row = map[name];
+      row.win = row.count ? row.winSum / row.count : null;
+      row.avg = row.count ? row.avgSum / row.count : null;
+      return row;
+    });
+  }
+
+  var traitRows = buildTraitRows();
+  var TRAIT_COLUMNS = [
+    { key: "name", label: "Trait" },
+    { key: "breaks", label: "Activates at" },
+    { key: "count", label: "Games" },
+    { key: "win", label: "Win rate" },
+    { key: "avg", label: "Avg place" },
+  ];
+  var traitSortKey = "win";
+  var traitSortAsc = false;
+  var expandedTrait = null;
+  var traitSearchEl = document.getElementById("trait-search");
+  var traitsThead = document.getElementById("traits-thead");
+  var traitsTbody = document.getElementById("traits-tbody");
+  var traitsEmpty = document.getElementById("traits-empty");
+
+  function renderTraitHeader() {
+    traitsThead.innerHTML = "";
+    TRAIT_COLUMNS.forEach(function (col) {
+      var th = el("th", null, col.label);
+      if (traitSortKey === col.key) th.appendChild(el("span", "caret", traitSortAsc ? "▲" : "▼"));
+      th.addEventListener("click", function () {
+        if (traitSortKey === col.key) {
+          traitSortAsc = !traitSortAsc;
+        } else {
+          traitSortKey = col.key;
+          traitSortAsc = col.key === "name" || col.key === "breaks";
+        }
+        renderTraitHeader();
+        renderTraits();
+      });
+      traitsThead.appendChild(th);
+    });
+  }
+
+  function renderTraits() {
+    var q = traitSearchEl.value.trim().toLowerCase();
+    var rows = traitRows.filter(function (r) {
+      return !q || r.name.toLowerCase().indexOf(q) !== -1;
+    }).sort(function (a, b) {
+      return compareRows(a, b, traitSortKey, traitSortAsc);
+    });
+
+    traitsTbody.innerHTML = "";
+    traitsEmpty.hidden = rows.length > 0;
+
+    rows.forEach(function (r) {
+      var tr = el("tr", "clickable" + (expandedTrait === r.name ? " expanded" : ""));
+      tr.title = "Show top level 4 boards with " + r.name + " active";
+
+      var nameTd = el("td");
+      var nameWrap = el("span", "unit-name-cell");
+      nameWrap.appendChild(el("span", "row-caret", expandedTrait === r.name ? "▾" : "▸"));
+      var traitIco = traitIconFragment(r.name);
+      traitIco.classList.add("row-ico");
+      nameWrap.appendChild(traitIco);
+      nameWrap.appendChild(el("span", "trait-name", r.name));
+      nameTd.appendChild(nameWrap);
+      tr.appendChild(nameTd);
+
+      tr.appendChild(el("td", "breaks", r.breaks.join(" / ")));
+      tr.appendChild(el("td", "num", fmtCount(r.count)));
+
+      if (r.win == null) {
+        tr.appendChild(el("td", "num", "—"));
+        tr.appendChild(el("td", "num", "—"));
+      } else {
+        tr.appendChild(winCell(r.win));
+        tr.appendChild(el("td", "num", r.avg.toFixed(2)));
+      }
+
+      bindRowToggle(tr, expandedTrait === r.name, function () {
+        expandedTrait = expandedTrait === r.name ? null : r.name;
+        renderTraits();
+      });
+      traitsTbody.appendChild(tr);
+
+      if (expandedTrait === r.name) {
+        traitsTbody.appendChild(detailRow(r.combos, TRAIT_COLUMNS.length));
+      }
+    });
+  }
+
   /* ---------------- init ---------------- */
 
   searchEl.addEventListener("input", renderTable);
+  unitSearchEl.addEventListener("input", renderUnits);
+  traitSearchEl.addEventListener("input", renderTraits);
 
   renderMeta();
   renderPills();
   renderCostFilter();
   renderHeader();
   renderTable();
+  renderTabs();
+  renderUnitHeader();
+  renderUnits();
+  renderTraitHeader();
+  renderTraits();
 })();

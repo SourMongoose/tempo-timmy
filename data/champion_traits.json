@@ -1,0 +1,816 @@
+{
+ "traits": {
+  "8-Bit": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_missfortune19_uniquetrait_icon.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Arcanist": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_arcanist19.png",
+   "minUnits": [
+    2,
+    4,
+    6
+   ],
+   "type": "class"
+  },
+  "Beach Pop": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_beachpop.png",
+   "minUnits": [
+    3,
+    5,
+    7
+   ],
+   "type": "trait"
+  },
+  "Beat Master": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_synchmancer.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Bodyguard": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_bodyguard.png",
+   "minUnits": [
+    2,
+    4,
+    6
+   ],
+   "type": "class"
+  },
+  "Boy Band": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_rakan19_uniquetrait_icon.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Choreographer": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_choreographer.png",
+   "minUnits": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "type": "class"
+  },
+  "Classical": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_virtuoso.png",
+   "minUnits": [
+    2,
+    4,
+    6
+   ],
+   "type": "trait"
+  },
+  "Collab": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_collab.png",
+   "minUnits": [
+    3,
+    5
+   ],
+   "type": "class"
+  },
+  "Composer": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_composer.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Country": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_country.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Disco": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_disco.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "EDM": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_edm.png",
+   "minUnits": [
+    2
+   ],
+   "type": "trait"
+  },
+  "Emo": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_amumu19_uniquetrait_icon.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Encore": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_encore.png",
+   "minUnits": [
+    2,
+    4
+   ],
+   "type": "class"
+  },
+  "Freestyle": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_freestyle.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Frontman": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_frontman.png",
+   "minUnits": [
+    2,
+    4,
+    6
+   ],
+   "type": "class"
+  },
+  "Goth": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_goth.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Gu Feng": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_heavenscale.png",
+   "minUnits": [
+    2,
+    3,
+    4
+   ],
+   "type": "trait"
+  },
+  "Heartsteel": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_heartsteel.png",
+   "minUnits": [
+    1,
+    3,
+    5,
+    7
+   ],
+   "type": "trait"
+  },
+  "Hitmaker": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_hitmaker.png",
+   "minUnits": [
+    2,
+    4
+   ],
+   "type": "class"
+  },
+  "Hype Man": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_hypeman.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Hyperpop": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_hyperpop.png",
+   "minUnits": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "type": "trait"
+  },
+  "Illbeats": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_illbeats.png",
+   "minUnits": [
+    2,
+    3,
+    4
+   ],
+   "type": "trait"
+  },
+  "Indie": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_indie.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Ionic Spark": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_ionicspark.png",
+   "minUnits": [
+    3,
+    5,
+    7,
+    10
+   ],
+   "type": "origin"
+  },
+  "Jazz": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_jazz.png",
+   "minUnits": [
+    2,
+    3,
+    4
+   ],
+   "type": "trait"
+  },
+  "Juggernaut": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_juggernaut.png",
+   "minUnits": [
+    2,
+    4,
+    6
+   ],
+   "type": "class"
+  },
+  "K/DA": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_kda.png",
+   "minUnits": [
+    3,
+    5,
+    7,
+    10,
+    13,
+    15,
+    21
+   ],
+   "type": "trait"
+  },
+  "Manager": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_manager.png",
+   "minUnits": [
+    2,
+    3,
+    4
+   ],
+   "type": "class"
+  },
+  "Mariachi": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_mariachi.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Melodic Heart": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_melodicheart.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Mystical Instrument": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_composer.png",
+   "minUnits": [
+    0
+   ],
+   "type": "class"
+  },
+  "One Monster Band": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_onemonsterband.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Pentakill": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_pentakill.png",
+   "minUnits": [
+    3,
+    5,
+    7
+   ],
+   "type": "trait"
+  },
+  "Prodigy": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_prodigy.png",
+   "minUnits": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "type": "class"
+  },
+  "Producer": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_producer.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "R&B": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_rnb.png",
+   "minUnits": [
+    1,
+    2
+   ],
+   "type": "trait"
+  },
+  "Record Mogul": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_recordmogul.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Renegade": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_renegade.png",
+   "minUnits": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "type": "class"
+  },
+  "Rising Star": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_risingstar.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Rock": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_rock.png",
+   "minUnits": [
+    3,
+    4,
+    5,
+    7
+   ],
+   "type": "trait"
+  },
+  "Slayer": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_slayer.png",
+   "minUnits": [
+    2,
+    4,
+    6
+   ],
+   "type": "class"
+  },
+  "Superstar": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_superstar.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Swiftstriker": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_swiftstriker.png",
+   "minUnits": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "type": "class"
+  },
+  "Synthwave": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_synthwave.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Tango": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_tango.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  },
+  "Trickshot": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_trickshot.png",
+   "minUnits": [
+    2,
+    3,
+    4
+   ],
+   "type": "class"
+  },
+  "True Damage": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_truedamage.png",
+   "minUnits": [
+    3,
+    5
+   ],
+   "type": "trait"
+  },
+  "Windblessed": {
+   "icon": "https://cdn.metatft.com/file/metatft/traits/t_traiticon_19_windblessed.png",
+   "minUnits": [
+    1
+   ],
+   "type": "unique"
+  }
+ },
+ "unit_traits": {
+  "Ahri": [
+   "Choreographer",
+   "K/DA"
+  ],
+  "Akali (K/DA)": [
+   "K/DA"
+  ],
+  "Akali_TrueDamage": [
+   "Freestyle",
+   "True Damage"
+  ],
+  "Alistar": [
+   "Country"
+  ],
+  "Alune": [
+   "Heartsteel",
+   "Manager",
+   "Prodigy"
+  ],
+  "Amumu": [
+   "Emo"
+  ],
+  "Annie": [
+   "Arcanist",
+   "Ionic Spark",
+   "Juggernaut"
+  ],
+  "Aphelios": [
+   "Heartsteel"
+  ],
+  "Ashe": [
+   "Beach Pop",
+   "Swiftstriker"
+  ],
+  "Aurora": [
+   "Ionic Spark",
+   "Renegade"
+  ],
+  "Bard": [
+   "Jazz",
+   "Swiftstriker"
+  ],
+  "BaronNashor": [
+   "One Monster Band"
+  ],
+  "Braum": [
+   "Illbeats",
+   "Juggernaut"
+  ],
+  "Briar": [
+   "Ionic Spark",
+   "Slayer"
+  ],
+  "Camille": [
+   "Rock",
+   "Slayer"
+  ],
+  "DrMundo": [
+   "Manager",
+   "Record Mogul"
+  ],
+  "Draven": [
+   "Illbeats",
+   "Trickshot"
+  ],
+  "Ekko": [
+   "Juggernaut",
+   "Prodigy",
+   "True Damage"
+  ],
+  "Elise": [
+   "Frontman",
+   "Ionic Spark"
+  ],
+  "Evelynn": [
+   "K/DA",
+   "Renegade"
+  ],
+  "Ezreal": [
+   "Encore",
+   "Heartsteel"
+  ],
+  "Galio": [
+   "Frontman",
+   "Jazz"
+  ],
+  "Garen": [
+   "Choreographer",
+   "Synthwave"
+  ],
+  "Gnar": [
+   "Pentakill",
+   "Trickshot"
+  ],
+  "Gragas": [
+   "Juggernaut",
+   "K/DA"
+  ],
+  "Graves": [
+   "Beach Pop",
+   "Renegade"
+  ],
+  "Gwen": [
+   "Ionic Spark",
+   "Melodic Heart"
+  ],
+  "Illaoi": [
+   "Frontman",
+   "Illbeats"
+  ],
+  "Janna": [
+   "Gu Feng",
+   "Prodigy",
+   "Windblessed"
+  ],
+  "Jax": [
+   "Bodyguard",
+   "EDM",
+   "Swiftstriker"
+  ],
+  "Jhin": [
+   "Classical",
+   "Encore"
+  ],
+  "Jinx": [
+   "Hitmaker",
+   "Ionic Spark"
+  ],
+  "KSante": [
+   "Bodyguard",
+   "Heartsteel"
+  ],
+  "Kaisa": [
+   "K/DA",
+   "Trickshot"
+  ],
+  "Karthus": [
+   "Arcanist",
+   "Pentakill"
+  ],
+  "Katarina": [
+   "Classical",
+   "Slayer"
+  ],
+  "Kayle": [
+   "Pentakill",
+   "Swiftstriker"
+  ],
+  "Kayn": [
+   "Heartsteel",
+   "Slayer"
+  ],
+  "Kennen": [
+   "Bodyguard",
+   "True Damage"
+  ],
+  "Kobuko": [
+   "Frontman",
+   "Hyperpop"
+  ],
+  "LeeSin": [
+   "Gu Feng"
+  ],
+  "Leona": [
+   "Bodyguard",
+   "K/DA",
+   "Manager"
+  ],
+  "Lillia": [
+   "Bodyguard",
+   "K/DA"
+  ],
+  "Locke": [
+   "Rock",
+   "Swiftstriker"
+  ],
+  "Lucian": [
+   "Encore",
+   "Hitmaker",
+   "Jazz"
+  ],
+  "Lulu": [
+   "Choreographer",
+   "Hyperpop"
+  ],
+  "Lux": [
+   "Ionic Spark",
+   "Prodigy"
+  ],
+  "Malzahar": [
+   "Composer",
+   "Prodigy"
+  ],
+  "Meep": [
+   "Jazz",
+   "Swiftstriker"
+  ],
+  "Mel": [
+   "Arcanist",
+   "R&B"
+  ],
+  "MissFortune": [
+   "8-Bit",
+   "Hitmaker"
+  ],
+  "Mordekaiser": [
+   "Pentakill"
+  ],
+  "Nasus": [
+   "Bodyguard",
+   "Classical"
+  ],
+  "Neeko": [
+   "Encore",
+   "K/DA",
+   "Prodigy"
+  ],
+  "Nidalee": [
+   "Choreographer",
+   "Mariachi"
+  ],
+  "Nunu": [
+   "Disco",
+   "Frontman"
+  ],
+  "Olaf": [
+   "Juggernaut",
+   "Pentakill",
+   "Rock"
+  ],
+  "Pyke": [
+   "Renegade",
+   "Rock"
+  ],
+  "Qiyana": [
+   "Renegade",
+   "True Damage"
+  ],
+  "Rakan": [
+   "Boy Band",
+   "Choreographer"
+  ],
+  "Rell": [
+   "Beat Master",
+   "R&B"
+  ],
+  "RenataGlasc": [
+   "Choreographer",
+   "Classical"
+  ],
+  "Renekton": [
+   "Beach Pop",
+   "Frontman"
+  ],
+  "Samira": [
+   "Classical",
+   "Renegade",
+   "Trickshot"
+  ],
+  "Senna": [
+   "Hitmaker",
+   "True Damage"
+  ],
+  "Seraphine": [
+   "Indie"
+  ],
+  "Sett": [
+   "Frontman",
+   "Heartsteel"
+  ],
+  "Shyvana": [
+   "Frontman",
+   "Ionic Spark"
+  ],
+  "Smeech": [
+   "Jazz",
+   "Slayer"
+  ],
+  "Sona": [
+   "Collab",
+   "Producer"
+  ],
+  "Swain": [
+   "Arcanist",
+   "Frontman",
+   "Rock"
+  ],
+  "Syndra": [
+   "Beach Pop",
+   "Choreographer"
+  ],
+  "TFT_Elise": [
+   "Frontman",
+   "Ionic Spark"
+  ],
+  "TFT_Nidalee_Cougar": [
+   "Choreographer",
+   "Mariachi"
+  ],
+  "TFT_Seraphine": [
+   "Rising Star"
+  ],
+  "TFT_Shyvana": [
+   "Frontman",
+   "Ionic Spark"
+  ],
+  "Taliyah": [
+   "Beach Pop",
+   "Encore"
+  ],
+  "Taric": [
+   "Beach Pop",
+   "Juggernaut"
+  ],
+  "Teemo": [
+   "Hype Man",
+   "Hyperpop"
+  ],
+  "Thresh": [
+   "Classical",
+   "Frontman"
+  ],
+  "Tibbers": [
+   "Bodyguard",
+   "Ionic Spark"
+  ],
+  "Tristana": [
+   "Hitmaker",
+   "Hyperpop"
+  ],
+  "TwistedFate": [
+   "Tango",
+   "Trickshot"
+  ],
+  "Varus": [
+   "Encore",
+   "Rock"
+  ],
+  "Vayne": [
+   "Rock",
+   "Trickshot"
+  ],
+  "Vi": [
+   "EDM",
+   "Juggernaut"
+  ],
+  "Viego": [
+   "Choreographer",
+   "Pentakill",
+   "Slayer"
+  ],
+  "Vladimir": [
+   "Arcanist",
+   "Classical"
+  ],
+  "Wukong": [
+   "Gu Feng"
+  ],
+  "Xayah": [
+   "Gu Feng",
+   "Hitmaker"
+  ],
+  "Yasuo": [
+   "Slayer",
+   "True Damage"
+  ],
+  "Yone": [
+   "Heartsteel",
+   "Slayer"
+  ],
+  "Yorick": [
+   "Juggernaut",
+   "Pentakill"
+  ],
+  "Yunara": [
+   "Ionic Spark",
+   "Swiftstriker"
+  ],
+  "Yuumi": [
+   "Encore",
+   "Illbeats"
+  ],
+  "Zac": [
+   "Beach Pop",
+   "Juggernaut"
+  ],
+  "Zeri": [
+   "Goth",
+   "Swiftstriker"
+  ],
+  "Ziggs": [
+   "Arcanist",
+   "Hyperpop",
+   "Swiftstriker"
+  ],
+  "Zoe": [
+   "Arcanist",
+   "Beach Pop"
+  ]
+ }
+}
