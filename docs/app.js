@@ -50,6 +50,7 @@
   }
 
   function fmtCount(n) {
+    if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
     return n >= 1000 ? (n / 1000).toFixed(1) + "k" : String(n);
   }
 
